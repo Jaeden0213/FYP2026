@@ -273,14 +273,21 @@ public function rollover(Task $task)
 
     // Delete task
     public function destroy($id)
-    { 
-        $task = Task::findOrFail($id);
+    {
+        $task = Task::where('id', $id)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        if ($task->status === 'completed') {
+            \App\Models\Point::where('task_id', $task->id)
+                ->where('source_type', 'task_completion')
+                ->delete();
+        }
+
         $task->delete();
 
-        //return redirect()->route('tasks.index')->with('success', 'Task deleted successfully!');
         return back()->with('success', 'Task deleted successfully!');
     }
-
     
     
 

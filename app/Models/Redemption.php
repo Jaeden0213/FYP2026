@@ -7,7 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 class Redemption extends Model
 {
     protected $fillable = [
-        'user_id', 'store_item_id', 'points_spent', 'status'
+        'user_id',
+        'store_item_id',
+        'points_spent',
+        'status',
+        'redeemed_at',
+        'qr_token',
+        'expires_at',
+        'used_at',
+    ];
+
+    protected $casts = [
+        'redeemed_at' => 'datetime',
+        'expires_at' => 'datetime',
+        'used_at' => 'datetime',
     ];
 
     public function user()

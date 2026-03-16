@@ -20,6 +20,7 @@ class GamificationService
 
         Point::create([
             'user_id' => $user->id,
+            'task_id' => $task->id,
             'points_value' => $points,
             'level' => intdiv($user->totalPoints() + $points, 100) + 1,
             'source_type' => 'task_completion',

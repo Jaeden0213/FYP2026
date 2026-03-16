@@ -60,7 +60,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function totalPoints(): int
     {
-        return (int) $this->points()->sum('points_value'); // MUST match your DB column
+        return (int) $this->tasks()
+            ->where('status', 'completed')
+            ->sum('points');
     }
 
     public function notifications()
