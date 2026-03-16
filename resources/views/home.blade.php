@@ -1211,7 +1211,7 @@
                                                 style="display: inline;"
                                                 onclick="event.stopPropagation();">
                                                 @csrf
-                                                <button type="submit" class="btn-rollover">🔄 Teleport to Today</button>
+                                                <button type="submit" class="btn-rollover">📅 ➜ Move to Today</button>
                                             </form>
                                         @endif
                                     </div>
@@ -1491,25 +1491,28 @@
     }
 
     function updateSubtasksPoints(subtasks) {
-    // 1. 'subtasks' is the array of objects from your JSON
+   
     subtasks.forEach(subtask => {
         
-        // 2. We use the ID to find the specific leaf (span) for this subtask
-       
+ 
+    
         const pointsLeaf = document.getElementById(`points-${subtask.id}`);
 
-        // 3. If we found the leaf, and the AI gave it points...
+      
         if (pointsLeaf && subtask.points > 0) {
-            
-            // Update the visual text (+15)
-            pointsLeaf.innerText = `+${subtask.points}`;
-            
-            // Update the data-attribute so the watcher knows it's finished
-            pointsLeaf.setAttribute('data-points', subtask.points);
 
-            // Optional: Give it a "Success" style
-            
+            pointsLeaf.innerText = `+${subtask.points}`;
+            pointsLeaf.setAttribute('data-points', subtask.points);
             pointsLeaf.style.fontWeight = "bold";
+
+            const subtaskRow = pointsLeaf.closest('.subtask-row');
+
+            if (subtaskRow) {
+                // 3. Re-stringifiy the UPDATED subtask object and update the onclick
+                // This ensures openSubTaskEditModal gets the new points
+                const updatedClick = `event.stopPropagation(); openSubTaskEditModal(${JSON.stringify(subtask)})`;
+                subtaskRow.setAttribute('onclick', updatedClick);
+            }
         }
     });
 }
