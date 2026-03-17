@@ -21,7 +21,7 @@ class StoreController extends Controller
         $item = StoreItem::findOrFail($id);
         $service->redeem(auth()->user(), $item);
 
-        return back()->with('success', 'Redeemed!');
+        return back()->with('success', 'Redeemed successfully! Your voucher QR has been generated.');
     }
 
     public function inventory()
@@ -38,5 +38,46 @@ class StoreController extends Controller
             ->get();
 
         return view('inventory.index', compact('redemptions', 'myAchievements'));
+    }
+
+    public function verifyVoucher($token)
+    {
+        $redemption = Redemption::with('storeItem', 'user')
+            ->where('qr_token', $token)
+            ->first();
+
+        if (!$redemption) {
+            return view('inventory.verify', [
+                'success' => false,
+                'message' => 'Invalid voucher QR code.',
+            ]);
+        }
+
+        if ($redemption->used_at) {
+            return view('inventory.verify', [
+                'success' => false,
+                'message' => 'This voucher has already been used.',
+                'redemption' => $redemption,
+            ]);
+        }
+
+        if ($redemption->expires_at && now()->greaterThan($redemption->expires_at)) {
+            return view('inventory.verify', [
+                'success' => false,
+                'message' => 'This voucher has expired.',
+                'redemption' => $redemption,
+            ]);
+        }
+
+        $redemption->update([
+            'used_at' => now(),
+            'status' => 'redeemed',
+        ]);
+
+        return view('inventory.verify', [
+            'success' => true,
+            'message' => 'Voucher verified successfully.',
+            'redemption' => $redemption,
+        ]);
     }
 }

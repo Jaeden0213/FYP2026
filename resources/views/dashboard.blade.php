@@ -543,7 +543,7 @@
                     {{-- KPI row 2: this week at a glance --}}
                     <div class="panel">
                         <div class="panel-title">This Week at a Glance</div>
-                        <div class="kpi-grid" style="margin-bottom:0">
+                        <div class="kpi-grid" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
                             <div class="kpi-card">
                                 <div class="kpi-label">Completed This Week</div>
                                 <div id="week_completed" class="kpi-value success">—</div>
@@ -556,28 +556,11 @@
                                 <div class="kpi-label">Overdue Tasks</div>
                                 <div id="week_overdue" class="kpi-value danger">—</div>
                             </div>
-                            <div class="kpi-card">
-                                <div class="kpi-label">Points This Week</div>
-                                <div id="week_points" class="kpi-value accent">—</div>
-                            </div>
+
                         </div>
                     </div>
 
-                    {{-- On-time vs Late + Last 7 days --}}
-                    <div class="two-col">
-                        <div class="panel">
-                            <div class="panel-title">On-Time vs Late Completion</div>
-                            <div class="chart-box">
-                                <canvas id="chartOnTimeLate"></canvas>
-                            </div>
-                        </div>
-                        <div class="panel">
-                            <div class="panel-title">Completed Tasks (Last 7 Days)</div>
-                            <div class="chart-box">
-                                <canvas id="chartLast7"></canvas>
-                            </div>
-                        </div>
-                    </div>
+
 
                 </div>{{-- /tab-overview --}}
 
