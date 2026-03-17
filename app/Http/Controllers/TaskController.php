@@ -145,6 +145,42 @@ public function calendar(Request $request)
         'end_time' => 'nullable',
     ]);
 
+    $userId = auth()->id();
+    $date = $request->due_date;
+    $start = $request->start_time;
+    $end = $request->end_time;
+
+    // --- OVERLAP CHECK ---
+    $overlap = \App\Models\Task::where('user_id', $userId)
+        ->whereDate('due_date', $date)
+        ->where(function ($query) use ($start, $end) {
+            $query->where(function ($q) use ($start, $end) {
+                // Logic: New Start < Existing End AND New End > Existing Start
+                $q->where('start_time', '<', $end)
+                  ->where('end_time', '>', $start);
+            });
+        })->exists();
+
+    if ($overlap) {
+        return back()
+            ->withInput()
+            ->withErrors(['start_time' => 'This time slot overlaps with another task on your schedule!']);
+    }
+    // --- END OVERLAP CHECK ---
+
+    // --- START NEW DATE CHECK ---
+    if ($request->filled('due_date')) {
+        $today = now()->startOfDay();
+        $selectedDate = \Carbon\Carbon::parse($request->due_date)->startOfDay();
+
+        if ($selectedDate->lt($today)) {
+            return back()
+                ->withInput() // Keep the user's data in the form
+                ->withErrors(['due_date' => 'You cannot add a task for a past date!']);
+        }
+    }
+    // --- END NEW DATE CHECK ---
+
     $validated['user_id'] = auth()->id();
 
     //call ai

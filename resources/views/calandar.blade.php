@@ -1064,97 +1064,111 @@
 </style>
 
 @if(session('success'))
-    <div id="toast-success" class="toast-container" onclick="dismissToast()">
+    <div id="toast-message" class="toast-container success" onclick="dismissToast()">
         <div class="toast-content">
             <span class="toast-icon">✨</span>
             <span class="toast-text">{{ session('success') }}</span>
         </div>
         <div class="toast-progress"></div>
     </div>
+@endif
 
-    <style>
-        .toast-container {
-            position: fixed;
-            top: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            min-width: 350px;
-            max-width: 90%;
-            background: #ffffff;
-            border-bottom: 5px solid #10b981;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-            border-radius: 12px;
-            overflow: hidden;
-            z-index: 10000;
-            animation: dropIn 0.5s ease-out;
-            cursor: pointer; /* Indicates it's clickable */
-        }
+@if($errors->any())
+    <div id="toast-message" class="toast-container error" onclick="dismissToast()">
+        <div class="toast-content">
+            <span class="toast-icon">⚠️</span>
+            <span class="toast-text">{{ $errors->first() }}</span>
+        </div>
+        <div class="toast-progress"></div>
+    </div>
+@endif
 
-        .toast-content {
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-        }
+<style>
+    .toast-container {
+        position: fixed;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 350px;
+        max-width: 90%;
+        background: #ffffff;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        z-index: 10000;
+        animation: dropIn 0.5s ease-out;
+        cursor: pointer;
+    }
 
-        .toast-text { 
-            color: #1f2937; 
-            font-weight: 600; 
-            font-family: sans-serif;
-            text-align: center;
-        }
+    /* Green for Success */
+    .toast-container.success { border-bottom: 5px solid #10b981; }
+    .toast-container.success .toast-progress { background: #10b981; }
 
-        .toast-progress {
-            height: 4px;
-            background: #10b981;
-            width: 100%;
-            animation: progress 7s linear forwards;
-        }
+    /* Red for Errors */
+    .toast-container.error { border-bottom: 5px solid #ef4444; }
+    .toast-container.error .toast-progress { background: #ef4444; }
 
-        /* PAUSE ANIMATION ON HOVER */
-        .toast-container:hover .toast-progress {
-            animation-play-state: paused;
-        }
+    .toast-content {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
 
-        @keyframes dropIn {
-            from { transform: translate(-50%, -100%); opacity: 0; }
-            to { transform: translate(-50%, 0); opacity: 1; }
-        }
+    .toast-text { 
+        color: #1f2937; 
+        font-weight: 600; 
+        font-family: sans-serif;
+        text-align: center;
+    }
 
-        @keyframes progress {
-            from { width: 100%; }
-            to { width: 0%; }
-        }
-    </style>
+    .toast-progress {
+        height: 4px;
+        width: 100%;
+        animation: progress 7s linear forwards;
+    }
 
-    <script>
-        // Store timeout ID to clear it if user clicks early
-        let toastTimeout;
+    .toast-container:hover .toast-progress {
+        animation-play-state: paused;
+    }
 
-        function startToastTimer() {
+    @keyframes dropIn {
+        from { transform: translate(-50%, -100%); opacity: 0; }
+        to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    @keyframes progress {
+        from { width: 100%; }
+        to { width: 0%; }
+    }
+</style>
+
+<script>
+    let toastTimeout;
+
+    function startToastTimer() {
+        const toast = document.getElementById('toast-message');
+        if (toast) {
             toastTimeout = setTimeout(() => {
                 dismissToast();
-            }, 7000); // 7 seconds
+            }, 7000);
         }
+    }
 
-        function dismissToast() {
-            const toast = document.getElementById('toast-success');
-            if (toast) {
-                // Clear the automatic timer so it doesn't try to remove it twice
-                clearTimeout(toastTimeout);
-                
-                toast.style.transition = "all 0.3s ease";
-                toast.style.opacity = "0";
-                toast.style.transform = "translate(-50%, -20px)";
-                setTimeout(() => toast.remove(), 300);
-            }
+    function dismissToast() {
+        const toast = document.getElementById('toast-message');
+        if (toast) {
+            clearTimeout(toastTimeout);
+            toast.style.transition = "all 0.3s ease";
+            toast.style.opacity = "0";
+            toast.style.transform = "translate(-50%, -20px)";
+            setTimeout(() => toast.remove(), 300);
         }
+    }
 
-        // Start the timer when the page loads
-        startToastTimer();
-    </script>
-@endif
+    document.addEventListener('DOMContentLoaded', startToastTimer);
+</script>
 
 <div class="app-container">
     <!-- Sidebar -->
