@@ -9,12 +9,13 @@
     <strong>{{ $redemption->storeItem->name ?? 'Reward Item' }}</strong>
 </p>
 
-<p>Please present this QR code when redeeming your voucher:</p>
+@if($redemption->expires_at)
+    <p>
+        Valid until:
+        <strong>{{ $redemption->expires_at->format('d M Y, h:i A') }}</strong>
+    </p>
+@endif
 
-<p>
-    <img src="{{ $message->embed($qrPath) }}" alt="Voucher QR Code" style="max-width: 220px; border: 1px solid #ddd; border-radius: 8px;">
-</p>
-
-<p>The QR code is also attached to this email for convenience.</p>
+<p>Your voucher QR code is attached to this email.</p>
 
 <p>Thank you for using TaskFlow.</p>

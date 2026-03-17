@@ -58,12 +58,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(\App\Models\Point::class, 'user_id');
     }
 
-    public function totalPoints(): int
-    {
-        return (int) $this->tasks()
-            ->where('status', 'completed')
-            ->sum('points');
-    }
+public function totalPoints(): int
+{
+    return (int) $this->points()->sum('points_value');
+}
 
     public function notifications()
     {

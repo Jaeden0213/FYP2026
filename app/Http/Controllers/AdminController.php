@@ -367,7 +367,86 @@ public function promoteUser($id){
         ->with('success', 'Achievement created successfully.');
 }
 
+public function achievementsDestroy(Achievement $achievement)
+{
+    $achievement->tiers()->delete(); // delete related tiers first
+    $achievement->delete();
 
+    return redirect()
+        ->route('admin.achievements.index')
+        ->with('success', 'Achievement deleted successfully.');
+}
+public function achievementsEdit(Achievement $achievement)
+{
+    $achievement->load('tiers');
 
+    return view('admin.adminEditAchievement', compact('achievement'));
+}
+
+public function achievementsUpdate(Request $request, Achievement $achievement)
+{
+    $validated = $request->validate([
+        'code' => 'required|string|max:255|unique:achievements,code,' . $achievement->id,
+        'name' => 'required|string|max:255',
+        'description' => 'nullable|string',
+        'metric_key' => 'required|string|max:255',
+
+        'tiers' => 'required|array|min:1',
+        'tiers.*.tier' => 'required|in:bronze,silver,gold',
+        'tiers.*.target_value' => 'required|integer|min:1',
+        'tiers.*.reward_points' => 'required|integer|min:0',
+        'tiers.*.reward_title' => 'nullable|string|max:255',
+    ]);
+
+    $achievement->update([
+        'code' => $validated['code'],
+        'name' => $validated['name'],
+        'description' => $validated['description'] ?? null,
+        'is_active' => $request->boolean('is_active'),
+    ]);
+
+    $tierOrderMap = [
+        'bronze' => 1,
+        'silver' => 2,
+        'gold' => 3,
+    ];
+
+    // easiest way: remove old tiers and recreate new ones
+    $achievement->tiers()->delete();
+
+    foreach ($validated['tiers'] as $tierData) {
+        $achievement->tiers()->create([
+            'tier' => $tierData['tier'],
+            'tier_order' => $tierOrderMap[$tierData['tier']],
+            'metric_key' => $validated['metric_key'],
+            'operator' => '>=',
+            'target_value' => $tierData['target_value'],
+            'reward_points' => $tierData['reward_points'],
+            'reward_title' => $tierData['reward_title'] ?? null,
+        ]);
+    }
+
+    if ($request->expectsJson()) {
+        return response()->json([
+            'message' => 'Achievement updated successfully!',
+            'redirect' => route('admin.achievements.index'),
+        ]);
+    }
+
+    return redirect()
+        ->route('admin.achievements.index')
+        ->with('success', 'Achievement updated successfully.');
+}
+
+public function achievementsToggle(Achievement $achievement)
+{
+    $achievement->update([
+        'is_active' => ! $achievement->is_active,
+    ]);
+
+    return redirect()
+        ->route('admin.achievements.index')
+        ->with('success', 'Achievement status updated successfully.');
+}
 }
 ?>

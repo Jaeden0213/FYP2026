@@ -14,9 +14,11 @@ class AchievementController extends Controller
     {
         $service->checkAndUnlock(auth()->id());
 
-        $achievements = Achievement::with('tiers')
-            ->where('is_active', true)
-            ->get();
+$achievements = Achievement::with(['tiers' => function ($query) {
+        $query->orderBy('tier_order');
+    }])
+    ->where('is_active', true)
+    ->get();
 
         $userAchievements = UserAchievementTier::where('user_id', auth()->id())
             ->get()

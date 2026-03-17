@@ -93,6 +93,8 @@ Route::middleware(['auth', 'verified', 'suspend'])->group(function () {
     Route::get('/store/pomodoro', function () {return view('store.pomodoro');})->name('store.pomodoro');
     Route::post('/rewards/use/{id}', [RewardController::class, 'useVoucher'])->name('rewards.use');
     Route::post('/inventory/use-voucher/{id}', [RewardController::class, 'useVoucher'])->name('inventory.useVoucher');
+    Route::get('/voucher/verify/{token}', [StoreController::class, 'verifyVoucher'])->name('voucher.verify');
+
 
     //NOTIFICATIONS
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -183,8 +185,17 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/achievements', [AdminController::class, 'achievementsIndex'])->name('admin.achievements.index');
     Route::get('/achievements/create', [AdminController::class, 'achievementsCreate'])->name('admin.achievements.create');
     Route::post('/achievements', [AdminController::class, 'achievementsStore'])->name('admin.achievements.store');
-
+    Route::delete('/admin/achievements/{achievement}', [AdminController::class, 'achievementsDestroy'])->name('admin.achievements.destroy');
     Route::get('/achievements/add', [AdminController::class, 'achievementsCreate'])->name('admin.addAchievement');
+    Route::get('/admin/achievements', [AdminController::class, 'achievementsIndex'])->name('admin.achievements.index');
+Route::get('/admin/achievements/create', [AdminController::class, 'achievementsCreate'])->name('admin.achievements.create');
+Route::post('/admin/achievements', [AdminController::class, 'achievementsStore'])->name('admin.achievements.store');
+
+Route::get('/admin/achievements/{achievement}/edit', [AdminController::class, 'achievementsEdit'])->name('admin.achievements.edit');
+Route::put('/admin/achievements/{achievement}', [AdminController::class, 'achievementsUpdate'])->name('admin.achievements.update');
+Route::patch('/admin/achievements/{achievement}/toggle', [AdminController::class, 'achievementsToggle'])->name('admin.achievements.toggle');
+
+Route::delete('/admin/achievements/{achievement}', [AdminController::class, 'achievementsDestroy'])->name('admin.achievements.destroy');
 
     Route::get('/achievements/{achievement}/edit', [AdminController::class, 'achievementsEdit'])->name('admin.achievements.edit');
     Route::put('/achievements/{achievement}', [AdminController::class, 'achievementsUpdate'])->name('admin.achievements.update');
