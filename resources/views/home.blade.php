@@ -1855,7 +1855,7 @@ function updateSubtasksUI(subtasks, taskId) {
         renderCalendar(currentYear, currentMonth);
     });
 
-    // Initial render
+    // Initial render, kukubird hi
     renderCalendar(currentYear, currentMonth);
 </script>
 </x-app-layout>
