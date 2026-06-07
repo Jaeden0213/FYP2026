@@ -9,8 +9,6 @@ class AiTaskService
 {
     public static function generateSubtasks(Task $task , $existingSubtasks = [])//: array
     {
-       
-
         // Turn existing subtasks into a string so the AI can see them
     $currentList = collect($existingSubtasks)->map(function($s) use ($task) { 
     return "- {$s->title} (Previous Weight: " . ($s->points / ($task->points ?: 1)) . ")";
@@ -42,14 +40,9 @@ class AiTaskService
           ]
         }
         ";
-
-       
-
     return OpenAiClient::ask($prompt);
-
-        $response = OpenAiClient::ask($prompt); //returned as array o
-
-      return $response;
+    $response = OpenAiClient::ask($prompt); //returned as array o
+    return $response;
     }
 
     public static function generateSubTaskPointsViaAI(Task $task, $subtasks) 

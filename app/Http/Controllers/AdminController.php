@@ -49,17 +49,12 @@ Event::listen(Failed::class, function ($event) {
     //how many students
     $totalStudents = User::count();
 
-    //how many suspended, active
-    //$suspendedStudents = User::where('status', 'suspended')->count(); // col must be strings, damn get() means store object collection memory
-    //$activeStudents = $totalStudents - $suspendedStudents;
-
     //how many new users every month, week, year
     
     $weeklyStudents = User::where('created_at', '>=', Carbon::now()->subWeek())->count(); //carbon is to translate time
     $monthlyStudents = User::where('created_at', '>=', Carbon::now()->subMonth())->count();
     $yearlyStudents = User::where('created_at', '>=', Carbon::now()->subYear())->count();
 
-   // return view('adminUserGrowth', compact('suspendedStudents', 'totalStudents','activeStudents','weeklyStudents','monthlyStudents', 'yearlyStudents'));
     return view('admin.adminUserGrowth', compact('totalStudents','weeklyStudents','monthlyStudents', 'yearlyStudents'));
   }
 
@@ -116,19 +111,6 @@ public function suspendUser($id){
 
     $users = User::all();
     return view('admin.adminUserData', compact('users','totalStudents'));
-
-    
-
-}
-
-public function deleteUser($id){
-    $userToBeDeleted = User::findorfail($id);
-    $userToBeDeleted->delete();
-
-     $totalStudents = User::count();
-
-    $user = User::all();
-    return view('admin.adminUserData', compact('users','totalStudents'));
 }
 
 public function activateUser($id){
@@ -155,6 +137,16 @@ public function promoteUser($id){
     $users = User::all();
     return view('admin.adminUserData', compact('users','totalStudents'));
 
+}
+
+public function deleteUser($id){
+    $userToBeDeleted = User::findorfail($id);
+    $userToBeDeleted->delete();
+
+     $totalStudents = User::count();
+
+    $user = User::all();
+    return view('admin.adminUserData', compact('users','totalStudents'));
 }
 
     // =====================

@@ -145,6 +145,8 @@ public function calendar(Request $request)
         'end_time' => 'nullable',
     ]);
 
+
+
     $userId = auth()->id();
     $date = $request->due_date;
     $start = $request->start_time;
@@ -168,6 +170,7 @@ public function calendar(Request $request)
     }
     // --- END OVERLAP CHECK ---
 
+
     // --- START NEW DATE CHECK ---
     if ($request->filled('due_date')) {
         $today = now()->startOfDay();
@@ -181,23 +184,14 @@ public function calendar(Request $request)
     }
     // --- END NEW DATE CHECK ---
 
+
+
     $validated['user_id'] = auth()->id();
-
-    //call ai
-      $AIGeneratedPoints = $aiService->generateTaskPointsViaAI($request);
-    
-
-    //and points 
-
+    //call AI to generate task points
+    $AIGeneratedPoints = $aiService->generateTaskPointsViaAI($request);
     $validated['points'] = $AIGeneratedPoints;
-
-
-    
     Task::create($validated);
 
-
-
-    //return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
     return back()->with('success', 'Task created successfully!');
 }
 
@@ -253,10 +247,6 @@ public function rollover(Task $task)
         
         // Find all subtasks belonging to this task and mark them as completed
         $task->subtasks()->update(['status' => 'completed']);
-
-        
-        // Optional: Trigger gamification points here if needed
-        // need to update so the completed subtasks can get points too
     }
 
     // Get all its subtasks
@@ -271,7 +261,7 @@ public function rollover(Task $task)
     if ($allFinished) {
         $task->update(['status' => 'completed']);
     }
-            $task->update($validated); // no need user_id? no need ah jordon bcos we r just changing the tasks using task id. ok
+            $task->update($validated); 
                 // In-app notification ONLY when status changes to completed //try async
             if ($oldStatus !== 'completed' && $task->status === 'completed') {
                 Notification::create([

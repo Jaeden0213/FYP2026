@@ -1587,7 +1587,7 @@ function updateSubtasksUI(subtasks, taskId) {
     container.innerHTML = ''; 
 
     // 2. Use a temporary variable to build the full list
-    let fullHtml = '';
+    let fullHtml = '';y
 
     subtasks.forEach(task => {
         const isCompleted = task.status === 'completed';
